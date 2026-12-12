@@ -8,10 +8,10 @@ def _ensure_not_negative(value: float, name:str) -> None:
     if value < 0:
         raise ValueError(f"{name} cannot be negative")
 
-def cost_per_km(price_per_litter: float, km_per_liter: float) -> float:
-    _ensure_positive(price_per_litter, "price_per_litter")
+def cost_per_km(price_per_liter: float, km_per_liter: float) -> float:
+    _ensure_positive(price_per_liter, "price_per_liter")
     _ensure_positive(km_per_liter, "km_per_liter")
-    return price_per_litter / km_per_liter
+    return price_per_liter / km_per_liter
 
 def liters_needed(distance_km: float, km_per_liter: float) -> float:
     _ensure_not_negative(distance_km, "distance_km")

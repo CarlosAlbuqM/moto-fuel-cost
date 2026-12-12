@@ -4,7 +4,7 @@ from app.calculations import cost_per_km, liters_needed, monthly_cost, trip_cost
 
 
 def test_cost_per_km():
-    assert cost_per_km(price_per_litter=6.00, km_per_liter=20) == pytest.approx(0.30)
+    assert cost_per_km(price_per_liter=6.00, km_per_liter=20) == pytest.approx(0.30)
 
 
 def test_liters_needed(): 
