@@ -1,3 +1,7 @@
+from datetime import date
+from enum import StrEnum
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 class TripRequest(BaseModel):
@@ -23,3 +27,18 @@ class MonthlyResponse(BaseModel):
     liters: float
     cost_per_km: float
     monthly_cost: float
+
+class FuelType(StrEnum):
+    GASOLINE = "gasoline"
+    PREMIUM_GASOLINE = "premium_gasoline"
+    ETHANOL = "ethanol"
+
+class PriceResponse(BaseModel):
+    state: str
+    city: str | None
+    fuel: FuelType
+    scope: Literal["city", "state"]
+    average_price: float
+    sample_size: int
+    period_start: date
+    period_end: date
