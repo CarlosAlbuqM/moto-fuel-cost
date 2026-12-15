@@ -64,3 +64,9 @@ def test_calculate_trip_rejects_missing_field():
     response = client.post("/calculate/trip", json=payload)
 
     assert response.status_code == 422
+
+def test_frontend_is_served():
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert "Quanto custa rodar?" in response.text
