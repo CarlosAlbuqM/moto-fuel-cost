@@ -35,12 +35,16 @@
 
         <div class="row">
           <label>
-            Estado (UF)
-            <input type="text" id="state" maxlength="2" placeholder="AL">
+            Estado
+            <select id="state">
+              <option value="">Carregando…</option>
+            </select>
           </label>
           <label>
             Cidade
-            <input type="text" id="city" placeholder="Maceió">
+            <select id="city" disabled>
+              <option value="">Escolha o estado</option>
+            </select>
           </label>
         </div>
 

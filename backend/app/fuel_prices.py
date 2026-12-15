@@ -1,10 +1,10 @@
-import unicodedata
 from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
 
 from app.schemas import FuelType, PriceResponse
+from app.text_utils import normalize_text
 
 DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "anp_gasolina_etanol.csv"
 
@@ -21,11 +21,6 @@ ANP_PRODUCT_NAMES = {
     FuelType.PREMIUM_GASOLINE: "GASOLINA ADITIVADA",
     FuelType.ETHANOL: "ETANOL",
 }
-
-
-def normalize_text(text: str) -> str:
-    without_accents = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
-    return without_accents.strip().upper()
 
 
 @lru_cache

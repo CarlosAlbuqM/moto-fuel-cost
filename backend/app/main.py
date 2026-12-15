@@ -3,6 +3,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from app.location_routes import router as locations_router
 from app.price_routes import router as prices_router
 from app.routes import router as calculate_router
 
@@ -12,6 +13,7 @@ app = FastAPI(title="Moto Fuel Cost API")
 
 app.include_router(calculate_router)
 app.include_router(prices_router)
+app.include_router(locations_router)
 
 
 @app.get("/health")

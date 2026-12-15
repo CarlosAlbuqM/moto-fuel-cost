@@ -56,3 +56,21 @@ def test_get_price_rejects_unknown_fuel(client):
     response = client.get("/prices", params={"state": "AL", "fuel": "diesel"})
 
     assert response.status_code == 422
+
+def test_get_price_rejects_city_from_another_state(client):
+    response = client.get("/prices", params={"state": "RS", "city": "Maceió"})
+
+    assert response.status_code == 422
+
+
+def test_get_price_rejects_unknown_state(client):
+    response = client.get("/prices", params={"state": "XX"})
+
+    assert response.status_code == 422
+
+
+def test_get_price_falls_back_to_state_for_city_without_survey(client):
+    response = client.get("/prices", params={"state": "AL", "city": "Marechal Deodoro"})
+
+    assert response.status_code == 200
+    assert response.json()["scope"] == "state"

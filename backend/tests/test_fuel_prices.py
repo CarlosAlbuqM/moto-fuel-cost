@@ -3,8 +3,9 @@ from pathlib import Path
 
 import pytest
 
-from app.fuel_prices import average_price, load_prices, normalize_text
+from app.fuel_prices import average_price, load_prices
 from app.schemas import FuelType
+from app.text_utils import normalize_text
 
 SAMPLE_FILE = Path(__file__).parent / "fixtures" / "anp_sample.csv"
 

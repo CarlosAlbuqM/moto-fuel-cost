@@ -4,6 +4,8 @@ const monthlyForm = document.querySelector("#monthly-form");
 const priceInput = document.querySelector("#price-per-liter");
 const priceInfo = document.querySelector("#price-info");
 const errorBox = document.querySelector("#error");
+const stateSelect = document.querySelector("#state");
+const citySelect = document.querySelector("#city");
 
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const currencyPerKm = new Intl.NumberFormat("pt-BR", {
@@ -39,6 +41,59 @@ function renderResult(element, items) {
   element.hidden = false;
 }
 
+function fillSelect(select, placeholder, options) {
+  select.replaceChildren(new Option(placeholder, ""));
+  for (const { value, label } of options) {
+    select.append(new Option(label, value));
+  }
+}
+
+async function getJSON(path) {
+  const response = await fetch(path);
+  if (!response.ok) {
+    throw new Error(`Request to ${path} failed with status ${response.status}`);
+  }
+  return response.json();
+}
+
+async function loadStates() {
+  try {
+    const states = await getJSON("/locations/states");
+    fillSelect(
+      stateSelect,
+      "Escolha o estado",
+      states.map((state) => ({ value: state.code, label: `${state.name} (${state.code})` })),
+    );
+  } catch {
+    fillSelect(stateSelect, "Estados indisponíveis", []);
+    showError("Não foi possível carregar a lista de estados.");
+  }
+}
+
+async function loadCities() {
+  priceInfo.hidden = true;
+  citySelect.disabled = true;
+
+  if (!stateSelect.value) {
+    fillSelect(citySelect, "Escolha o estado", []);
+    return;
+  }
+
+  fillSelect(citySelect, "Carregando…", []);
+  try {
+    const cities = await getJSON(`/locations/${stateSelect.value}/cities`);
+    fillSelect(
+      citySelect,
+      "Todo o estado",
+      cities.map((city) => ({ value: city, label: city })),
+    );
+    citySelect.disabled = false;
+  } catch {
+    fillSelect(citySelect, "Cidades indisponíveis", []);
+    showError("Não foi possível carregar as cidades desse estado.");
+  }
+}
+
 async function postJSON(path, body) {
   const response = await fetch(path, {
     method: "POST",
@@ -53,12 +108,12 @@ async function postJSON(path, body) {
 
 async function fetchPrice() {
   clearError();
-  const state = document.querySelector("#state").value.trim();
-  const city = document.querySelector("#city").value.trim();
+  const state = stateSelect.value;
+  const city = citySelect.value;
   const fuel = document.querySelector("#fuel").value;
 
-  if (state.length !== 2) {
-    showError("Informe a sigla do estado com 2 letras, por exemplo AL.");
+  if (!state) {
+    showError("Escolha o estado para buscar o preço médio.");
     return;
   }
 
@@ -96,6 +151,12 @@ async function fetchPrice() {
 }
 
 document.querySelector("#fetch-price").addEventListener("click", fetchPrice);
+
+stateSelect.addEventListener("change", loadCities);
+citySelect.addEventListener("change", () => {
+  priceInfo.hidden = true;
+});
+loadStates();
 
 tripForm.addEventListener("submit", async (event) => {
   event.preventDefault();

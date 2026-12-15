@@ -42,3 +42,7 @@ class PriceResponse(BaseModel):
     sample_size: int
     period_start: date
     period_end: date
+
+class State(BaseModel):
+    code: str
+    name: str
