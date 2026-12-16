@@ -9,12 +9,15 @@ class TripRequest(BaseModel):
     km_per_liter: float = Field(gt=0, examples=[20])
     price_per_liter: float = Field(gt=0, examples=[6.29])
     round_trip: bool = False
+    tank_liters: float | None = Field(default=None, gt=0, examples=[18])
 
 class TripResponse(BaseModel):
     total_distance_km: float
     liters: float
     cost_per_km: float
     total_cost: float
+    range_km: float | None = None
+    refuel_stops: int | None = None
 
 class MonthlyRequest(BaseModel):
     km_per_day: float = Field(ge=0 , examples=[40])

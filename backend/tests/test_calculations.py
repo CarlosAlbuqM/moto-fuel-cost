@@ -1,6 +1,13 @@
 import pytest
 
-from app.calculations import cost_per_km, liters_needed, monthly_cost, trip_cost
+from app.calculations import (
+    cost_per_km,
+    liters_needed,
+    monthly_cost,
+    refuel_stops,
+    tank_range,
+    trip_cost,
+)
 
 
 def test_cost_per_km():
@@ -42,3 +49,15 @@ def test_trip_cost_rejects_negative_distance():
 def test_monthly_cost_rejects_invalid_days():
     with pytest.raises(ValueError):
         monthly_cost(km_per_day=40, days_per_month=32, km_per_liter=20, price_per_liter=6.00)
+
+def test_tank_range():
+    assert tank_range(tank_liters=15, km_per_liter=20) == pytest.approx(300.0)
+
+
+@pytest.mark.parametrize(
+    ("distance_km", "expected_stops"),
+    [(0, 0), (250, 0), (270, 0), (271, 1), (540, 1), (541, 2)],
+)
+def test_refuel_stops_keeps_a_fuel_reserve(distance_km, expected_stops):
+    # 15 L x 20 km/l = 300 km; keeping a 10% reserve leaves 270 km per tank
+    assert refuel_stops(distance_km, tank_liters=15, km_per_liter=20) == expected_stops

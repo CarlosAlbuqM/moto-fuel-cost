@@ -1,5 +1,9 @@
 """Fuel cost calculations for motorcycles."""
 
+import math
+
+FUEL_RESERVE = 0.10
+
 def _ensure_positive(value: float, name: str) -> None:
     if value <= 0:
         raise ValueError(f"{name} must be greater than zero")
@@ -40,3 +44,13 @@ def monthly_cost(
     monthly_distance = km_per_day * days_per_month
     return trip_cost(monthly_distance, km_per_liter, price_per_liter)
 
+def tank_range(tank_liters: float, km_per_liter: float) -> float:
+    _ensure_positive(tank_liters, "tank_liters")
+    _ensure_positive(km_per_liter, "km_per_liter")
+    return tank_liters * km_per_liter
+
+
+def refuel_stops(distance_km: float, tank_liters: float, km_per_liter: float) -> int:
+    _ensure_not_negative(distance_km, "distance_km")
+    usable_range = tank_range(tank_liters, km_per_liter) * (1 - FUEL_RESERVE)
+    return max(0, math.ceil(distance_km / usable_range) - 1)

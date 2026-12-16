@@ -94,6 +94,13 @@ async function loadCities() {
   }
 }
 
+function describeStops(stops) {
+  if (stops === 0) {
+    return "Nenhuma";
+  }
+  return stops === 1 ? "1 parada" : `${stops} paradas`;
+}
+
 async function postJSON(path, body) {
   const response = await fetch(path, {
     method: "POST",
@@ -164,6 +171,7 @@ tripForm.addEventListener("submit", async (event) => {
   if (!motoForm.reportValidity()) {
     return;
   }
+    const tankLiters = readNumber("#tank-liters");
 
   try {
     const data = await postJSON("/calculate/trip", {
@@ -171,14 +179,20 @@ tripForm.addEventListener("submit", async (event) => {
       km_per_liter: readNumber("#km-per-liter"),
       price_per_liter: readNumber("#price-per-liter"),
       round_trip: document.querySelector("#round-trip").checked,
+      tank_liters: Number.isNaN(tankLiters) ? null : tankLiters,
     });
 
-    renderResult(document.querySelector("#trip-result"), [
+    const items = [
       ["Custo total", currency.format(data.total_cost)],
       ["Combustível", `${decimal.format(data.liters)} litros`],
       ["Distância", `${decimal.format(data.total_distance_km)} km`],
       ["Custo por km", currencyPerKm.format(data.cost_per_km)],
-    ]);
+    ];
+    if (data.refuel_stops !== null) {
+      items.push(["Autonomia do tanque", `${decimal.format(data.range_km)} km`]);
+      items.push(["Paradas para abastecer", describeStops(data.refuel_stops)]);
+    }
+    renderResult(document.querySelector("#trip-result"), items);
   } catch (error) {
     showError(error.message);
   }

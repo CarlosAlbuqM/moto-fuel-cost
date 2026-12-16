@@ -23,6 +23,8 @@ def test_calculate_trip_one_way():
         "liters": 5.0,
         "cost_per_km": 0.3,
         "total_cost": 30.0,
+        "range_km": None,
+        "refuel_stops": None,
     }
 
 
@@ -70,3 +72,12 @@ def test_frontend_is_served():
 
     assert response.status_code == 200
     assert "Quanto custa rodar?" in response.text
+
+def test_calculate_trip_with_tank_returns_range_and_stops():
+    payload = {"distance_km": 600, "km_per_liter": 20, "price_per_liter": 6.00, "tank_liters": 15}
+
+    response = client.post("/calculate/trip", json=payload)
+
+    assert response.status_code == 200
+    assert response.json()["range_km"] == 300.0
+    assert response.json()["refuel_stops"] == 2

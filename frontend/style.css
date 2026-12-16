@@ -152,6 +152,11 @@ input:user-invalid {
   border-color: var(--error);
 }
 
+label small {
+  font-weight: 400;
+  color: var(--muted);
+}
+
 select:disabled {
   opacity: 0.55;
   cursor: not-allowed;

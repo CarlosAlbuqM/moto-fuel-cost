@@ -14,12 +14,19 @@ def calculate_trip(data: TripRequest) -> TripResponse:
     total_cost = calculations.trip_cost(
         data.distance_km, data.km_per_liter, data.price_per_liter, data.round_trip
     )
+    range_km = None
+    refuel_stops = None
+    if data.tank_liters is not None:
+        range_km = round(calculations.tank_range(data.tank_liters, data.km_per_liter), 1)
+        refuel_stops = calculations.refuel_stops(total_distance, data.tank_liters, data.km_per_liter)
 
     return TripResponse(
         total_distance_km=round(total_distance, 1),
         liters=round(liters, 2),
         cost_per_km=round(cost_per_km, 3),
         total_cost=round(total_cost, 2),
+        range_km=range_km,
+        refuel_stops=refuel_stops,
     )
 
 
